@@ -28,7 +28,7 @@ Give the agent an IP address. It runs a three-stage pipeline and hands back a co
 ## Architecture
 
 - **Orchestration**: CrewAI, with defined agent roles and a task execution pipeline
-- **LLM layer**: OpenAI GPT, temperature 0, for deterministic and reproducible output
+- **LLM layer**: OpenAI GPT (`gpt-6-luna` by default) at temperature 0 with reasoning off, for more consistent output. Results can still vary between runs. To use another model, set `OPENAI_MODEL_NAME`; it must accept both settings
 - **Threat intelligence sources**: ip-api (geo), RDAP (ownership/ASN registry data), Team Cymru (ASN), Spamhaus ZEN (blacklist)
 - **Language**: Python 3.12
 - **Guardrails**: IP address validation before any agent runs, read-only lookups, console output of agent steps
@@ -120,7 +120,7 @@ Not included, and recommended before production use:
 
 ## Extending the agent
 
-The `check_ip_reputation` pattern in `tools/` is designed as a template. Natural extensions include:
+The `spamhaus_zen_check` pattern in `tools/` is designed as a template. Natural extensions include:
 
 - A phishing content analyzer
 - A log file triage assistant

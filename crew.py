@@ -1,9 +1,17 @@
 import os
-from crewai import Agent, Task, Crew, Process
+from crewai import LLM, Agent, Task, Crew, Process
 from tools.crewai_wrappers import geo_lookup_tool, rdap_lookup_tool, asn_lookup_tool, spamhaus_zen_check_tool
 
 # CrewAI will use your OpenAI key from env (.env or exported)
 assert os.getenv("OPENAI_API_KEY"), "OPENAI_API_KEY is required"
+
+# Temperature 0 makes output more consistent, but not identical on every run.
+# GPT-6 models accept temperature only when reasoning effort is "none".
+llm = LLM(
+    model=os.getenv("OPENAI_MODEL_NAME", "gpt-6-luna"),
+    temperature=0,
+    reasoning_effort="none",
+)
 
 geo_tool = geo_lookup_tool
 rdap_tool = rdap_lookup_tool
@@ -16,6 +24,7 @@ enrichment_agent = Agent(
     goal="Enrich an IP with geo + ownership + ASN using reliable free sources.",
     backstory="You are a SOC analyst who produces clean, structured enrichment for downstream detection.",
     tools=[geo_tool, rdap_tool, asn_tool],
+    llm=llm,
     verbose=True,
 )
 
@@ -24,6 +33,7 @@ reputation_agent = Agent(
     goal="Assess whether an IP is known-bad or suspicious using free DNSBL checks and produce a risk signal.",
     backstory="You specialize in email/network reputation signals and understand DNSBL result codes.",
     tools=[zen_tool],
+    llm=llm,
     verbose=True,
 )
 
@@ -32,6 +42,7 @@ report_agent = Agent(
     goal="Generate an executive-ready report and JSON output with confidence and recommended actions.",
     backstory="You turn raw signals into clear decisions: benign/suspicious/malicious and what to do next.",
     tools=[],
+    llm=llm,
     verbose=True,
 )
 

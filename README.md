@@ -1,3 +1,5 @@
+![ai-security-agent-demo: An AI agent that investigates suspicious IPs. By Anshu Gupta.](assets/banner.jpg)
+
 # AI Security Agent
 
 An open source, from-scratch AI Security Agent that takes a suspicious IP address and autonomously performs geolocation lookup, RDAP/WHOIS enrichment, ASN identification, and DNSBL blacklist reputation checks, then produces a risk-rated, human-readable analyst report.

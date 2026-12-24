@@ -147,10 +147,19 @@ def asn_lookup_team_cymru(ip: str) -> Dict[str, Any]:
 # 4) Reputation / Blacklist via Spamhaus ZEN DNSBL
 # ----------------------------
 
+SPAMHAUS_LISTED_NET = ipaddress.ip_network("127.0.0.0/24")
+SPAMHAUS_ERRORS = {
+    "127.255.255.252": "typing error in the DNSBL name",
+    "127.255.255.254": "query came through a public or open DNS resolver",
+    "127.255.255.255": "too many queries",
+}
+
 def spamhaus_zen_check(ip: str) -> Dict[str, Any]:
     """
     DNSBL check: reverse IPv4 and query <rev>.zen.spamhaus.org
-    If listed, you'll get A records like 127.0.0.x
+    If listed, you'll get A records like 127.0.0.x.
+    Codes in 127.255.255.0/24 are query errors (for example, the lookup came
+    through a public resolver) and say nothing about the IP's reputation.
     """
     ip = validate_ip(ip)
     addr = ipaddress.ip_address(ip)
@@ -163,6 +172,18 @@ def spamhaus_zen_check(ip: str) -> Dict[str, Any]:
     try:
         answers = dns.resolver.resolve(qname, "A")
         codes = [str(a) for a in answers]
-        return {"supported": True, "listed": True, "codes": codes, "query": qname}
+        listing_codes = [c for c in codes if ipaddress.ip_address(c) in SPAMHAUS_LISTED_NET]
+        if listing_codes:
+            return {"supported": True, "listed": True, "codes": listing_codes, "query": qname}
+        # No valid listing code: the check failed, so the result is unknown, not clean.
+        return {
+            "supported": True,
+            "listed": None,
+            "codes": codes,
+            "reason": "Check failed: " + "; ".join(
+                SPAMHAUS_ERRORS.get(c, f"unexpected response {c}") for c in codes
+            ) + ". Reputation is unknown.",
+            "query": qname,
+        }
     except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
         return {"supported": True, "listed": False, "codes": [], "query": qname}

@@ -31,7 +31,7 @@ Give the agent an IP address. It runs a three-stage pipeline and hands back a co
 - **LLM layer**: OpenAI GPT, temperature 0, for deterministic and reproducible output
 - **Threat intelligence sources**: ip-api (geo), RDAP (ownership/ASN registry data), Team Cymru (ASN), Spamhaus ZEN (blacklist)
 - **Language**: Python 3.12
-- **Guardrails**: input sanitization to reduce prompt injection risk, rate limiting and cost control, full action logging for auditability
+- **Guardrails**: IP address validation before any agent runs, read-only lookups, console output of agent steps
 
 The agent follows a think-act-observe loop: it reasons about which tool to call next, calls it, observes the result, and decides the next step, until it has enough information to generate the final report.
 
@@ -39,7 +39,6 @@ The agent follows a think-act-observe loop: it reasons about which tool to call 
 
 ```
 ai-security-agent-demo/
-├── src/           # Core agent logic
 ├── tools/         # Individual tool implementations (geo, RDAP, ASN, DNSBL)
 ├── crew.py        # CrewAI orchestration: agents, roles, tasks
 ├── main.py        # Entry point
@@ -104,12 +103,20 @@ The agent will run through enrichment, reputation checks, and report generation,
 
 ## Guardrails
 
-This project treats guardrails as a default, not an afterthought:
+What the code does today:
 
-- **Input sanitization**: reduces prompt injection risk at the tool and system prompt layer
-- **Rate limiting and cost control**: protects against runaway agent loops
-- **Action logging**: every tool call and agent decision is logged for auditability
-- **Human-in-the-loop**: the pattern is designed so consequential actions can be gated behind human review before extension into production environments
+- **Input validation**: only a valid IPv4 or IPv6 address is accepted. `main.py` checks it before the agents start, and each lookup tool checks it again, which reduces prompt injection risk from user input
+- **Read-only tools**: the agents can only look up information. They cannot block an IP or change any system
+- **Clear failure on blocklist errors**: if Spamhaus returns an error code, the check is reported as failed and the reputation as unknown, not as listed or clean
+- **Short-term caching**: geolocation, RDAP and ASN results are cached in memory for 5 minutes to avoid repeat lookups
+- **Visible agent steps**: CrewAI verbose output prints agent activity to the console
+
+Not included, and recommended before production use:
+
+- Rate limiting and spending limits for model and API calls
+- Persistent, tamper-resistant audit logs
+- Human approval before acting on a report
+- Treating text returned by external sources, such as RDAP remarks, as untrusted
 
 ## Extending the agent
 

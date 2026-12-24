@@ -143,8 +143,8 @@ The goal is to close the gap between AI agents as theoretical concepts or commer
 
 [Anshu Gupta](https://www.linkedin.com/in/fromanshu/) is Founder and CISO at Fixin Security, and Founder of [Tejas Cyber Network](https://www.tejascybernetwork.com/), a global vendor-agnostic cybersecurity community. He is co-author of the AI Security Guide and a 20+ year cybersecurity executive.
 
-Questions, collaboration ideas, or want to talk about extending this agent for your environment? [Book time here:](https://calendly.com/fixinsecurity/30-minute-consult?month=2026-07)
+Questions, collaboration ideas, or want to talk about extending this agent for your environment? [Book time here:](https://calendly.com/fixinsecurity/30-minute-consult)
 
 ## License
 
-This project is licensed under Creative Commons Attribution 4.0 International (CC BY 4.0). See [LICENSE](LICENSE) for details.
+Copyright (c) 2026 Anshu Gupta. This project is licensed under Creative Commons Attribution 4.0 International (CC BY 4.0). See [LICENSE](LICENSE) for details. Please credit Anshu Gupta when you share or adapt it.

@@ -1,4 +1,4 @@
-![ai-security-agent-demo: An AI agent that investigates suspicious IPs. By Anshu Gupta.](assets/banner.jpg)
+![AI Security Agent Demo: An AI agent that investigates suspicious IPs. By Anshu Gupta.](assets/banner.jpg)
 
 # AI Security Agent
 
